@@ -6,7 +6,7 @@ description: >
 usage:
   version: 2.1
   orbs:
-    oras: juburr/oras-orb@0.2.2
+    oras: juburr/oras-orb@0.2.3
   jobs:
     attach-sbom:
       docker:
@@ -16,7 +16,7 @@ usage:
       steps:
         - checkout
         - oras/install:
-            version: "1.3.5"
+            version: "1.4.0"
         - oras/login:
             registry: ghcr.io
         - oras/attach:

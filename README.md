@@ -108,7 +108,7 @@ Add the orb, install ORAS, push your files. Copy this into `.circleci/config.yml
 version: 2.1
 
 orbs:
-  oras: juburr/oras-orb@0.2.2
+  oras: juburr/oras-orb@0.2.3
 
 jobs:
   publish_reports:
@@ -120,7 +120,7 @@ jobs:
           name: Build Reports
           command: mkdir -p reports && echo "all tests passed" > reports/tests.txt
       - oras/install:
-          version: "1.3.5"
+          version: "1.4.0"
       # Reads the credentials from REGISTRY_USERNAME and REGISTRY_PASSWORD.
       - oras/login:
           registry: ghcr.io
@@ -158,22 +158,22 @@ jobs:
       - uses: actions/checkout@v7
       - name: Build reports
         run: mkdir -p reports && echo "all tests passed" > reports/tests.txt
-      - uses: juburr/oras-orb/actions/install@v0.2.2
+      - uses: juburr/oras-orb/actions/install@v0.2.3
         with:
-          version: "1.3.5"
+          version: "1.4.0"
       # Reads the credentials from REGISTRY_USERNAME and REGISTRY_PASSWORD.
-      - uses: juburr/oras-orb/actions/login@v0.2.2
+      - uses: juburr/oras-orb/actions/login@v0.2.3
         env:
           REGISTRY_USERNAME: ${{ github.actor }}
           REGISTRY_PASSWORD: ${{ secrets.GITHUB_TOKEN }}
         with:
           registry: ghcr.io
-      - uses: juburr/oras-orb/actions/push@v0.2.2
+      - uses: juburr/oras-orb/actions/push@v0.2.3
         with:
           reference: ghcr.io/my-org/myapp-reports:${{ github.sha }}
           files: reports/tests.txt
           artifact_type: application/vnd.my-org.reports.v1
-      - uses: juburr/oras-orb/actions/logout@v0.2.2
+      - uses: juburr/oras-orb/actions/logout@v0.2.3
         if: always()
         with:
           registry: ghcr.io
@@ -194,7 +194,7 @@ The job's `GITHUB_TOKEN` can push to GHCR with `packages: write`. The digest of 
 steps:
   - checkout
   - oras/install:
-      version: "1.3.5"
+      version: "1.4.0"
   - oras/login:
       registry: ghcr.io
   - oras/attach:
@@ -261,7 +261,7 @@ Installs ORAS for Linux on amd64 or arm64, after verifying its SHA-512 checksum.
 
 | Parameter | Default | Description |
 | --- | --- | --- |
-| `version` | `1.3.5` | ORAS release to install; a leading `v` is ignored. Pin it so ORAS only changes when you decide to. Values that aren't a release version, such as `latest`, are rejected. |
+| `version` | `1.4.0` | ORAS release to install; a leading `v` is ignored. Pin it so ORAS only changes when you decide to. Values that aren't a release version, such as `latest`, are rejected. |
 | `install_path` | `$HOME/bin` | Absolute path of the directory to install into, writable without root. Created if needed, and added to `PATH` for later steps when it isn't already on it. A leading `~/` is expanded. |
 | `verify_checksums` | `strict` | `strict`, `known_versions` or `false`. See [Checksum Verification](#-checksum-verification). |
 | `caching` | `true` | Cache the verified release between jobs, keyed by version, CPU architecture and home directory. A cached release is verified again before it is installed. |
@@ -334,16 +334,16 @@ Each of the orb's commands has a GitHub Action of the same name. The actions run
 
 | Action | Orb command |
 | --- | --- |
-| `juburr/oras-orb/actions/install@v0.2.2` | [`oras/install`](#orasinstall) |
-| `juburr/oras-orb/actions/login@v0.2.2` | [`oras/login`](#oraslogin) |
-| `juburr/oras-orb/actions/logout@v0.2.2` | [`oras/logout`](#oraslogout) |
-| `juburr/oras-orb/actions/push@v0.2.2` | [`oras/push`](#oraspush) |
-| `juburr/oras-orb/actions/pull@v0.2.2` | [`oras/pull`](#oraspull) |
-| `juburr/oras-orb/actions/attach@v0.2.2` | [`oras/attach`](#orasattach) |
+| `juburr/oras-orb/actions/install@v0.2.3` | [`oras/install`](#orasinstall) |
+| `juburr/oras-orb/actions/login@v0.2.3` | [`oras/login`](#oraslogin) |
+| `juburr/oras-orb/actions/logout@v0.2.3` | [`oras/logout`](#oraslogout) |
+| `juburr/oras-orb/actions/push@v0.2.3` | [`oras/push`](#oraspush) |
+| `juburr/oras-orb/actions/pull@v0.2.3` | [`oras/pull`](#oraspull) |
+| `juburr/oras-orb/actions/attach@v0.2.3` | [`oras/attach`](#orasattach) |
 
 How they differ from the orb's commands:
 
-- **Versions.** An action is referenced by the repository's release tag, such as `v0.2.2`, the same tag the orb is published from. There is no moving major tag yet. For the strongest pinning, use the tag's commit SHA: `juburr/oras-orb/actions/push@<sha> # v0.2.1`.
+- **Versions.** An action is referenced by the repository's release tag, such as `v0.2.3`, the same tag the orb is published from. There is no moving major tag yet. For the strongest pinning, use the tag's commit SHA: `juburr/oras-orb/actions/push@<sha> # v0.2.1`.
 - **Inputs are strings.** Write booleans quoted or not (`plain_http: true` reaches the script as `true`); the scripts check every boolean themselves.
 - **Credentials.** `login`'s `username` and `password` name environment variables, as in the orb. Set them in the `env` of the step that uses `login`, from secrets, as in the [Quick Start](#github-actions). They reach the action's script and nothing else.
 - **Environment variables.** The orb expands `$NAME` in its parameters with the CircleCI CLI, which GitHub's runners don't have, so the actions take values as they are. Use GitHub's expressions instead, such as `reference: ghcr.io/my-org/reports:${{ github.sha }}`, or `${{ env.ORAS_PUSHED_DIGEST }}` for the digest an earlier `push` exported.
@@ -382,7 +382,7 @@ The `install` command checks the `oras` binary from the downloaded release again
 | `known_versions` | ✅ Verified; install fails on mismatch | ⚠️ Installed **unverified**, with a warning |
 | `false` | ⚠️ Not verified | ⚠️ Installed **unverified** |
 
-The table covers every ORAS release from 1.0.0 through 1.3.5, the default `version`. Before `src/scripts/install_hash.sh` prints an entry, it checks the release's `oras_<version>_checksums.txt` against its OpenPGP signature, from one of the ORAS release keys pinned in the script, and the archive against that list. If you pin an ORAS release newer than this orb, `strict` fails until the orb is upgraded. Upgrade the orb (or open a PR adding the checksum, generated with `src/scripts/install_hash.sh`) rather than opting out. `known_versions` and `false` remain available for cases where you accept running an unverified binary.
+The table covers every ORAS release from 1.0.0 through 1.4.0, the default `version`. Before `src/scripts/install_hash.sh` prints an entry, it checks the release's `oras_<version>_checksums.txt` against its OpenPGP signature, from one of the ORAS release keys pinned in the script, and the archive against that list. If you pin an ORAS release newer than this orb, `strict` fails until the orb is upgraded. Upgrade the orb (or open a PR adding the checksum, generated with `src/scripts/install_hash.sh`) rather than opting out. `known_versions` and `false` remain available for cases where you accept running an unverified binary.
 
 ## 🌐 Network Access
 
